@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Préparer index.html</title></head>
+<body style="font-family:sans-serif;padding:20px;max-width:560px;margin:auto;line-height:1.5">
+<h2>Préparer le nouvel index.html</h2>
+<p id="m">Lecture de l'application en ligne…</p>
+<button id="b" hidden style="padding:16px;width:100%;font-size:17px;font-weight:800;border:0;border-radius:14px;background:#E8B612">Télécharger le nouvel index.html</button>
+<script>
+(async()=>{
+  const m=document.getElementById("m"),b=document.getElementById("b");
+  try{
+    const u=new URL("../index.html",location.href).href;
+    const r=await fetch(u,{cache:"no-store"});
+    if(!r.ok) throw new Error("Lecture impossible ("+r.status+") : "+u);
+    let h=await r.text();
+    if(!h.includes("br-international-77015")) throw new Error("Cet index.html est déjà modifié ou n'est pas celui d'ER-international. Rien n'a été changé.");
+
+    const swap=(a,c)=>{ if(!h.includes(a)) throw new Error("Texte introuvable : "+a); h=h.split(a).join(c); };
+
+    const cfg=/const fb=initializeApp\(\{[^}]*br-international-77015[^}]*\}\);/;
+    if(!cfg.test(h)) throw new Error("Ancienne configuration introuvable");
+    h=h.replace(cfg,'const fb=initializeApp({apiKey:"AIzaSyAb0yCOtdU91YgEYAyQKxH-aN0eL7SazxE",authDomain:"link-messenger-952eb.firebaseapp.com",projectId:"link-messenger-952eb",storageBucket:"link-messenger-952eb.firebasestorage.app",messagingSenderId:"633240088719",appId:"1:633240088719:web:785f6e2d18ae11325200fa"});');
+
+    swap('(db,"users"','(db,"er_users"');
+    swap('(db,"lb"','(db,"er_lb"');
+    swap('(db,"config"','(db,"er_config"');
+
+    swap('if(!g.exists()){await','if(!g.exists()){let L={};try{L=(await withTO(getDoc(doc(db,"users",u.uid)),8000)).data()||{}}catch(e){}await');
+    swap('name:pend.name||u.displayName||"Élève",phone','name:pend.name||L.name||u.displayName||"Élève",ville:L.ville||L.city||"",phone');
+
+    if(h.includes("br-international-77015")) throw new Error("L'ancien projet apparaît encore dans le fichier.");
+    if(!h.includes("link-messenger-952eb")) throw new Error("Le nouveau projet n'a pas été inséré.");
+
+    m.textContent="Prêt : "+Math.round(h.length/1024)+" Ko. Touchez le bouton, puis envoyez le fichier téléchargé sur GitHub à la place de index.html.";
+    b.hidden=false;
+    b.onclick=()=>{
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([h],{type:"text/html"}));
+      a.download="index.html";
+      document.body.append(a);a.click();a.remove();
+    };
+  }catch(e){ m.textContent="Arrêt : "+e.message; }
+})();
+</script>
+</body></html>
