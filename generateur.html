@@ -10,11 +10,18 @@
 (async()=>{
   const m=document.getElementById("m"),b=document.getElementById("b");
   try{
-    const u=new URL("../index.html",location.href).href;
-    const r=await fetch(u,{cache:"no-store"});
-    if(!r.ok) throw new Error("Lecture impossible ("+r.status+") : "+u);
-    let h=await r.text();
-    if(!h.includes("br-international-77015")) throw new Error("Cet index.html est déjà modifié ou n'est pas celui d'ER-international. Rien n'a été changé.");
+    let h="",essais=[];
+    for(const c of ["index.html","../index.html"]){
+      const u=new URL(c,location.href).href;
+      try{
+        const r=await fetch(u,{cache:"no-store"});
+        if(!r.ok){essais.push(u+" → "+r.status);continue}
+        const t=await r.text();
+        if(t.includes("<title>ER-international</title>")&&t.includes("br-international-77015")){h=t;break}
+        essais.push(u+" → ce n'est pas l'ancien index.html d'ER");
+      }catch(x){essais.push(u+" → erreur réseau")}
+    }
+    if(!h) throw new Error("Ancien index.html introuvable. Essayé : "+essais.join(" | "));
 
     const swap=(a,c)=>{ if(!h.includes(a)) throw new Error("Texte introuvable : "+a); h=h.split(a).join(c); };
 
