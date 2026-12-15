@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Préparer index.html</title></head>
+<body style="font-family:sans-serif;padding:20px;max-width:560px;margin:auto;line-height:1.5">
+<h2>Préparer le nouvel index.html</h2>
+<p id="m">Lecture de l'application en ligne…</p>
+<button id="b" hidden style="padding:16px;width:100%;font-size:17px;font-weight:800;border:0;border-radius:14px;background:#E8B612">Télécharger le nouvel index.html</button>
+<script type="text/plain" id="h_ob">const CITIES={"Togo":["Lomé","Kpalimé","Sokodé","Kara","Atakpamé","Dapaong","Aného","Tsévié","Bassar","Notsé","Tchamba","Mango","Vogan","Autre"],"Bénin":["Cotonou","Porto-Novo","Parakou","Abomey-Calavi","Djougou","Bohicon","Natitingou","Ouidah","Lokossa","Kandi","Autre"],"Côte d'Ivoire":["Abidjan","Bouaké","Yamoussoukro","Daloa","San-Pédro","Korhogo","Man","Gagnoa","Divo","Abengourou","Autre"],"Burkina Faso":["Ouagadougou","Bobo-Dioulasso","Koudougou","Banfora","Ouahigouya","Dédougou","Fada N'Gourma","Kaya","Autre"],"Sénégal":["Dakar","Thiès","Touba","Saint-Louis","Kaolack","Ziguinchor","Mbour","Diourbel","Tambacounda","Autre"],"Cameroun":["Yaoundé","Douala","Bafoussam","Garoua","Bamenda","Maroua","Ngaoundéré","Bertoua","Ebolowa","Autre"],"Mali":["Bamako","Sikasso","Ségou","Mopti","Kayes","Koutiala","Gao","Tombouctou","Autre"],"Niger":["Niamey","Zinder","Maradi","Agadez","Tahoua","Dosso","Autre"],"Guinée-Bissau":["Bissau","Bafatá","Gabú","Bissorã","Bolama","Autre"],"Tchad":["N'Djamena","Moundou","Sarh","Abéché","Doba","Autre"],"Congo":["Brazzaville","Pointe-Noire","Dolisie","Nkayi","Ouesso","Autre"],"Gabon":["Libreville","Port-Gentil","Franceville","Oyem","Lambaréné","Autre"],"Guinée Équatoriale":["Malabo","Bata","Ebebiyín","Mongomo","Autre"],"RCA":["Bangui","Bimbo","Berbérati","Bouar","Bambari","Autre"],"Guinée":["Conakry","Kankan","Labé","Nzérékoré","Kindia","Autre"],"Mauritanie":["Nouakchott","Nouadhibou","Kiffa","Rosso","Atar","Autre"],"Ghana":["Accra","Kumasi","Tamale","Takoradi","Cape Coast","Sunyani","Ho","Koforidua","Autre"],"Nigeria":["Lagos","Abuja","Kano","Ibadan","Port Harcourt","Kaduna","Benin City","Enugu","Autre"],"Liberia":["Monrovia","Gbarnga","Buchanan","Kakata","Autre"],"Sierra Leone":["Freetown","Bo","Kenema","Makeni","Koidu","Autre"],"Gambia":["Banjul","Serekunda","Brikama","Bakau","Farafenni","Autre"]};
+const GENBLK=en=>`<h3 style="color:var(--gold);margin-top:16px">${en?"GENDER":"GENRE"}</h3><div class="g3" style="grid-template-columns:1fr 1fr">${[["Homme",en?"Man":"Homme"],["Femme",en?"Woman":"Femme"]].map(([k,l])=>`<button class="opt" style="text-align:center;${O.genre===k?"background:#4b3600":""}" onclick="ogn('${k}')">${l}</button>`).join("")}</div><p style="text-align:center;margin-top:4px"><a style="font-size:12px;cursor:pointer;color:${O.genre==="Autre"?"var(--gold)":"var(--mute)"};font-weight:${O.genre==="Autre"?800:400}" onclick="ogn('Autre')">${en?"Other, if you wish":"Autre, si tu veux"}</a></p>`;
+const CITYBLK=en=>{const L=CITIES[O.pays]||[];if(!L.length)return "";return `<h3 style="color:var(--gold);margin-top:16px">${en?"CITY":"VILLE"}</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${L.map((v,i)=>`<button class="pill" style="padding:12px 18px;${O.ville===v?"background:var(--gold);color:#0B1535":""}" onclick="ovl(${i})">${v==="Autre"?(en?"Other city":"Autre ville"):esc(v)}</button>`).join("")}</div>`};
+window.ovl=i=>{O.ville=(CITIES[O.pays]||[])[i]||"";view()};
+window.ogn=g=>{O.genre=g;view()};
+</script>
+<script type="text/plain" id="h_ov">window.ov=async()=>{const en=O.esp==="EN",sr=seriesFor(O.exam);
+if(!O.pays){toast(en?"Choose your country to continue":"Choisis ton pays pour continuer");return}
+if(!O.genre){toast(en?"Choose your gender to continue: Man or Woman":"Choisis ton genre pour continuer : Homme ou Femme");return}
+if(!O.exam){toast(en?"Choose your exam to continue":"Choisis ton examen pour continuer");return}
+if(sr.length&&!O.serie){toast(en?"Choose your series to continue":"Choisis ta série pour continuer");return}
+if(!O.ville){toast(en?"Choose your city to continue":"Choisis ta ville pour continuer");return}
+await save({sel:{esp:O.esp,pays:O.pays,exam:O.exam,serie:O.serie,ville:O.ville,genre:O.genre}});O={st:0,esp:"",pays:"",exam:"",serie:"",ville:"",genre:""};</script>
+<script type="text/plain" id="h_adm">const admCnt=(L,f)=>L.reduce((m,x)=>{const v=f(x)||"—";m[v]=(m[v]||0)+1;return m},{});
+const admCountries=()=>{const c=admCnt(ADM,x=>x.sel&&x.sel.pays);return `<p style="margin-top:10px">Touche un pays pour voir le détail :</p><div class="chips2" style="justify-content:flex-start">`+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<button class="fch" onclick="admCtry(${JSON.stringify(k).replace(/"/g,"&quot;")})">${esc(k)} : ${v}</button>`).join("")+`</div><div id="admD"></div>`};
+window.admCtry=p=>{const L=ADM.filter(x=>x.sel&&x.sel.pays===p),line=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)} : ${v} personne${v>1?"s":""}`).join("<br>")||"—";document.querySelector("#admD").innerHTML=`<div style="background:var(--deep);border-radius:16px;padding:14px;margin-top:10px"><b>${esc(p)} • ${L.length} inscrit${L.length>1?"s":""}</b><p style="margin-top:8px;color:#fff"><b>Villes</b><br>${line(admCnt(L,x=>x.sel.ville))}</p><p style="margin-top:8px;color:#fff"><b>Examens</b><br>${line(admCnt(L,x=>x.sel.exam+(x.sel.serie?" "+x.sel.serie:"")))}</p><p style="margin-top:8px;color:#fff"><b>Genre</b><br>${line(admCnt(L,x=>x.sel.genre))}</p></div>`};
+</script>
+<script type="text/plain" id="h_geo">const GEOMAP={TG:"Togo",BJ:"Bénin",CI:"Côte d'Ivoire",BF:"Burkina Faso",SN:"Sénégal",CM:"Cameroun",ML:"Mali",NE:"Niger",GW:"Guinée-Bissau",TD:"Tchad",CG:"Congo",GA:"Gabon",GQ:"Guinée Équatoriale",CF:"RCA",GN:"Guinée",MR:"Mauritanie",GH:"Ghana",NG:"Nigeria",LR:"Liberia",SL:"Sierra Leone",GM:"Gambia"};
+const CURBY={Togo:"XOF","Bénin":"XOF","Côte d'Ivoire":"XOF","Burkina Faso":"XOF","Sénégal":"XOF",Mali:"XOF",Niger:"XOF","Guinée-Bissau":"XOF",Cameroun:"XAF",Tchad:"XAF",Congo:"XAF",Gabon:"XAF","Guinée Équatoriale":"XAF",RCA:"XAF","Guinée":"GNF",Mauritanie:"MRU",Ghana:"GHS",Nigeria:"NGN",Liberia:"LRD","Sierra Leone":"SLE",Gambia:"GMD"};
+const DEFRATE={XOF:595,XAF:595,GHS:15,NGN:1500,GNF:8600,MRU:40,LRD:190,SLE:23,GMD:70};
+const priceFor=p=>{const c=CURBY[p]||"XOF",r=+CFG["rate_"+c]||DEFRATE[c]||595;return "1 $ ~ = "+fmt(r)+" "+(c==="XOF"||c==="XAF"?"F":c)};
+const applyGeo=loc=>{const p=GEOMAP[loc];if(!p)return;window.GEOP=p;const n=priceFor(p);if(n!==PRIX){PRIX=n;if(U&&P)view()}};
+try{const c=localStorage.getItem("bacr_geo");if(c)applyGeo(c)}catch(e){}
+fetch("https://www.cloudflare.com/cdn-cgi/trace",{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/loc=([A-Z]{2})/.exec(t);if(m){try{localStorage.setItem("bacr_geo",m[1])}catch(e){}applyGeo(m[1])}}).catch(()=>{});
+</script>
+<script>
+const NEWCFG='const fb=initializeApp({apiKey:"AIzaSyAb0yCOtdU91YgEYAyQKxH-aN0eL7SazxE",authDomain:"link-messenger-952eb.firebaseapp.com",projectId:"link-messenger-952eb",storageBucket:"link-messenger-952eb.firebasestorage.app",messagingSenderId:"633240088719",appId:"1:633240088719:web:785f6e2d18ae11325200fa"});';
+function patch(h,get){
+  const swap=(a,c)=>{ if(!h.includes(a)) throw new Error("Texte introuvable : "+a.slice(0,70)); h=h.split(a).join(c); };
+  const etapes=[];
+  if(h.includes("const CITIES=")) throw new Error("Ce fichier contient déjà l'étape 1. Rien n'a été changé.");
+
+  // Bascule vers le projet Link (si pas déjà faite)
+  if(h.includes("br-international-77015")){
+    const cfg=/const fb=initializeApp\(\{[^}]*br-international-77015[^}]*\}\);/;
+    if(!cfg.test(h)) throw new Error("Ancienne configuration introuvable");
+    h=h.replace(cfg,NEWCFG);
+    swap('(db,"users"','(db,"er_users"');
+    swap('(db,"lb"','(db,"er_lb"');
+    swap('(db,"config"','(db,"er_config"');
+    swap('if(!g.exists()){await','if(!g.exists()){let L={};try{L=(await withTO(getDoc(doc(db,"users",u.uid)),8000)).data()||{}}catch(e){}await');
+    swap('name:pend.name||u.displayName||"Élève",phone','name:pend.name||L.name||u.displayName||"Élève",ville:L.ville||L.city||"",phone');
+    etapes.push("bascule vers le projet Link");
+  } else if(!h.includes("link-messenger-952eb")){
+    throw new Error("Ce fichier n'est pas l'application ER-international attendue.");
+  }
+
+  // Étape 1 : inscription (genre, ville), admin par pays, pays et prix automatiques
+  swap('const PRIX="595 F CFA", JOURS=30;','let PRIX="595 F CFA";const JOURS=30;');
+  swap('O.exam="";O.serie="";O.st=2;','O.exam="";O.serie="";O.ville="";O.genre="";O.st=2;');
+  swap('window.ov=async()=>{await save({sel:{esp:O.esp,pays:O.pays,exam:O.exam,serie:O.serie}});O={st:0,esp:"",pays:"",exam:"",serie:""};',get("h_ov")+"\n");
+  swap('const ob=()=>{const en=O.esp==="EN"',get("h_ob")+'\nconst ob=()=>{const en=O.esp==="EN"');
+  swap('<h3 style="color:var(--gold);margin-top:16px">${en?"EXAM":"EXAMEN"}</h3>','${GENBLK(en)}<h3 style="color:var(--gold);margin-top:16px">${en?"EXAM":"EXAMEN"}</h3>');
+  swap('${okv?`<div class="card"><p>${en?"Your path":"Ton parcours"}</p>','${CITYBLK(en)}${okv?`<div class="card"><p>${en?"Your path":"Ton parcours"}</p>');
+  swap('<button class="btn" ${okv?"":"disabled style=\'opacity:.4\'"} onclick="ov()">','<button class="btn" onclick="ov()">');
+  swap('if(!P?.sel){N.hidden=true;A.innerHTML=ob();return}','if(P&&P.sel&&(!P.sel.ville||!P.sel.genre)&&!O.pays){O={st:2,esp:P.sel.esp||"FR",pays:P.sel.pays,exam:P.sel.exam,serie:P.sel.serie||"",ville:"",genre:""}}if(!P?.sel||!P.sel.ville||!P.sel.genre){N.hidden=true;A.innerHTML=ob();return}');
+  swap('const admStats=()=>{',get("h_adm")+'\nconst admStats=()=>{');
+  swap('<p style="margin-top:10px">Pays : ${esc(top(by("pays")))}</p><p>Examens : ${esc(top(by("exam")))}</p>','<div id="admC">${admCountries()}</div>');
+  swap('function view(){window.rd0=1;','function view(){window.rd0=1;try{if(window.GEOP)PRIX=priceFor(window.GEOP)}catch(e){}');
+  swap('window.toast=toast;',get("h_geo")+'\nwindow.toast=toast;');
+  etapes.push("inscription, admin par pays, pays et prix automatiques");
+
+  // Contrôle de syntaxe du script principal
+  const mm=/<script type="module">([\s\S]*?)<\/script>/.exec(h);
+  if(!mm) throw new Error("Script principal introuvable");
+  try{ new Function(mm[1].replace(/^import .*$/gm,"")); }
+  catch(e){ throw new Error("Contrôle de syntaxe échoué : "+e.message); }
+  if(h.includes("br-international-77015")) throw new Error("L'ancien projet apparaît encore.");
+  return {h,etapes};
+}
+if(typeof document!=="undefined"&&document.getElementById("m")){
+(async()=>{
+  const m=document.getElementById("m"),b=document.getElementById("b");
+  try{
+    let h="",essais=[];
+    for(const c of ["index.html","../index.html"]){
+      const u=new URL(c,location.href).href;
+      try{
+        const r=await fetch(u,{cache:"no-store"});
+        if(!r.ok){essais.push(u+" → "+r.status);continue}
+        const t=await r.text();
+        if(t.includes("<title>ER-international</title>")&&t.includes("initializeApp")){h=t;break}
+        essais.push(u+" → ce n'est pas l'index.html d'ER");
+      }catch(x){essais.push(u+" → erreur réseau")}
+    }
+    if(!h) throw new Error("index.html introuvable. Essayé : "+essais.join(" | "));
+    const out=patch(h,id=>document.getElementById(id).textContent);
+    m.textContent="Prêt ("+out.etapes.join(" + ")+") : "+Math.round(out.h.length/1024)+" Ko. Touchez le bouton, puis envoyez le fichier téléchargé sur GitHub à la place de index.html.";
+    b.hidden=false;
+    b.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out.h],{type:"text/html"}));a.download="index.html";document.body.append(a);a.click();a.remove()};
+  }catch(e){ m.textContent="Arrêt : "+e.message+" Rien n'a été modifié."; }
+})();
+}
+</script>
+</body></html>
